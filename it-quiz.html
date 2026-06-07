@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>IT用語 4択クイズ｜経営情報システム</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root{
+    --bg:#1a1a2e; --card:#16213e; --accent:#0f3460; --hi:#e94560;
+    --ok:#00b894; --ng:#d63031; --txt:#eef1f7; --sub:#9aa3bd;
+  }
+  html,body{height:100%;}
+  body{
+    background:var(--bg); color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+    height:100dvh; overflow:hidden; display:flex; flex-direction:column;
+  }
+  .hidden{display:none !important;}
+  header{
+    height:48px; flex:0 0 48px; display:flex; align-items:center; gap:8px;
+    padding:0 12px; background:var(--card); border-bottom:1px solid var(--accent);
+  }
+  header .back{
+    background:var(--accent); color:var(--txt); border:none; border-radius:8px;
+    padding:6px 12px; font-size:14px; cursor:pointer;
+  }
+  header .title{ font-size:15px; font-weight:700; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  header .prog{ font-size:13px; color:var(--sub); font-variant-numeric:tabular-nums;}
+  main{ flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px;}
+
+  .lead{ font-size:13px; color:var(--sub); margin-bottom:14px; line-height:1.6;}
+  .lead b{color:var(--hi);}
+  .group-title{ font-size:13px; color:var(--sub); margin:18px 0 8px; font-weight:700; letter-spacing:.04em;}
+  .seg{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px;}
+  .seg button{
+    background:var(--card); color:var(--txt); border:1px solid var(--accent); border-radius:20px;
+    padding:8px 14px; font-size:13px; cursor:pointer;
+  }
+  .seg button.on{ background:var(--hi); border-color:var(--hi); color:#fff; font-weight:700;}
+  .chips{ display:flex; gap:8px; flex-wrap:wrap;}
+  .chip{
+    background:var(--card); color:var(--txt); border:1px solid var(--accent); border-radius:18px;
+    padding:7px 12px; font-size:12.5px; cursor:pointer; display:flex; align-items:center; gap:6px;
+  }
+  .chip.on{ background:var(--accent); border-color:var(--hi); color:#fff;}
+  .chip .cnt{ font-size:11px; color:var(--sub);}
+  .chip.on .cnt{ color:#cdd5ee;}
+  .start-wrap{ position:sticky; bottom:0; padding-top:10px; background:linear-gradient(to top,var(--bg) 70%,transparent);}
+  .start-btn{
+    width:100%; padding:16px; border:none; border-radius:14px; font-size:17px; font-weight:800;
+    background:var(--hi); color:#fff; cursor:pointer; box-shadow:0 6px 20px rgba(233,69,96,.35);
+  }
+  .start-btn:disabled{ background:#555; box-shadow:none; cursor:not-allowed;}
+  .pool-info{ text-align:center; font-size:12.5px; color:var(--sub); margin-bottom:8px;}
+  .pool-info b{ color:var(--txt);}
+  .review-row{ display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--accent); border-radius:12px; padding:12px; margin-top:8px;}
+  .review-row .lbl{ flex:1; font-size:13.5px;}
+  .review-row .num{ font-size:13px; color:var(--hi); font-weight:700;}
+  .review-row button{ background:var(--accent); color:var(--txt); border:none; border-radius:8px; padding:8px 12px; font-size:13px; cursor:pointer;}
+  .review-row button:disabled{ opacity:.4; cursor:not-allowed;}
+
+  .qbar{ background:var(--card); border:1px solid var(--accent); border-radius:14px; padding:14px; margin-bottom:14px;}
+  .qmeta{ display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap;}
+  .badge{ font-size:11px; padding:3px 9px; border-radius:12px; background:var(--accent); color:#cdd5ee;}
+  .badge.dir{ background:var(--hi); color:#fff; font-weight:700;}
+  .qtext{ font-size:17px; line-height:1.6; font-weight:600;}
+  .qterm{ font-size:22px; font-weight:800; color:var(--hi);}
+  .opts{ display:flex; flex-direction:column; gap:10px;}
+  .opt{
+    text-align:left; background:var(--card); color:var(--txt); border:2px solid var(--accent);
+    border-radius:12px; padding:13px 14px; font-size:15px; line-height:1.5; cursor:pointer; transition:.12s;
+  }
+  .opt:active{ transform:scale(.99);}
+  .opt.correct{ background:rgba(0,184,148,.18); border-color:var(--ok);}
+  .opt.wrong{ background:rgba(214,48,49,.18); border-color:var(--ng);}
+  .opt.dim{ opacity:.45;}
+  .opt:disabled{ cursor:default;}
+  .explain{ margin-top:14px; background:var(--accent); border-radius:12px; padding:14px; font-size:13.5px; line-height:1.65; display:none;}
+  .explain.show{ display:block; animation:fade .2s;}
+  .explain .et{ font-size:16px; font-weight:800; color:var(--ok); margin-bottom:4px;}
+  .explain.miss .et{ color:var(--ng);}
+  .explain .meta{ font-size:11.5px; color:var(--sub); margin-top:8px;}
+  .next-btn{
+    width:100%; margin-top:14px; padding:15px; border:none; border-radius:14px; font-size:16px; font-weight:800;
+    background:var(--ok); color:#fff; cursor:pointer; display:none;
+  }
+  .next-btn.show{ display:block; animation:fade .2s;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-7px);}40%{transform:translateX(7px);}60%{transform:translateX(-5px);}80%{transform:translateX(5px);}}
+  .shake{animation:shake .4s;}
+
+  .result{ text-align:center; padding:10px;}
+  .result .ring{ font-size:54px; font-weight:900; margin:20px 0 6px;}
+  .result .rate-lbl{ font-size:14px; color:var(--sub); margin-bottom:24px;}
+  .result .stats{ display:flex; gap:12px; justify-content:center; margin-bottom:24px;}
+  .result .stat{ background:var(--card); border:1px solid var(--accent); border-radius:12px; padding:14px 18px; min-width:90px;}
+  .result .stat .n{ font-size:26px; font-weight:800;}
+  .result .stat .l{ font-size:12px; color:var(--sub);}
+  .result .stat.ok .n{ color:var(--ok);} .result .stat.ng .n{ color:var(--ng);}
+  .result h3{ font-size:14px; text-align:left; margin:18px 0 8px; color:var(--sub);}
+  .miss-item{ background:var(--card); border:1px solid var(--accent); border-radius:10px; padding:11px 13px; margin-bottom:8px; text-align:left;}
+  .miss-item .mt{ font-weight:800; color:var(--hi); font-size:15px;}
+  .miss-item .md{ font-size:12.5px; color:var(--sub); margin-top:4px; line-height:1.55;}
+  .result .acts{ display:flex; flex-direction:column; gap:10px; margin-top:18px;}
+  .result .acts button{ padding:14px; border:none; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer;}
+  .btn-primary{ background:var(--hi); color:#fff;}
+  .btn-sub{ background:var(--accent); color:var(--txt);}
+
+  footer{ flex:0 0 34px; height:34px; display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--sub); background:var(--card); border-top:1px solid var(--accent);}
+</style>
+</head>
+<body>
+<header>
+  <button class="back hidden" id="backBtn">‹ 戻る</button>
+  <div class="title" id="hTitle">IT用語 4択クイズ</div>
+  <div class="prog" id="hProg"></div>
+</header>
+
+<main id="main"></main>
+
+<footer id="footer">経営情報システム ／ IT用語集</footer>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  "use strict";
+  const $ = (s,el=document)=>el.querySelector(s);
+  const main = $("#main"), hTitle=$("#hTitle"), hProg=$("#hProg"), backBtn=$("#backBtn");
+  const LS_MISS = "itq_miss_v1";
+
+  let DATA = (typeof QUIZ_DATA!=="undefined") ? QUIZ_DATA.slice() : [];
+  let filt = { catMain:"ALL", kana:"ALL", random:true };
+  let dir = "d2t"; // d2t = 意味→用語, t2d = 用語→意味
+  let quiz = { list:[], i:0, ok:0, miss:[] };
+
+  function loadMiss(){ try{ return JSON.parse(localStorage.getItem(LS_MISS))||[]; }catch(e){ return []; } }
+  function saveMiss(arr){ try{ localStorage.setItem(LS_MISS, JSON.stringify(arr)); }catch(e){} }
+  function addMiss(no){ const s=new Set(loadMiss()); s.add(no); saveMiss([...s]); }
+  function delMiss(no){ saveMiss(loadMiss().filter(x=>x!==no)); }
+
+  function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  const esc = s => String(s).replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+  function catCounts(){ const m={}; DATA.forEach(d=>{ m[d.catMain]=(m[d.catMain]||0)+1; }); return m; }
+  function kanaCounts(){ const m={}; DATA.forEach(d=>{ m[d.kana]=(m[d.kana]||0)+1; }); return m; }
+
+  function poolList(){
+    return DATA.filter(d=>
+      (filt.catMain==="ALL"||d.catMain===filt.catMain) &&
+      (filt.kana==="ALL"||d.kana===filt.kana)
+    );
+  }
+
+  // ================= MENU =================
+  function renderMenu(){
+    backBtn.classList.add("hidden");
+    hTitle.textContent="IT用語 4択クイズ";
+    hProg.textContent = DATA.length+"語";
+
+    const cc=catCounts(), kc=kanaCounts();
+    const kanaOrder=["数字・A-Z","あ","い","う","え","お","か","き","く","け","こ","さ","し","す","せ","そ","た","ち","つ","て","と","な","に","ぬ","ね","の","は","ひ","ふ","へ","ほ","ま","み","む","め","も","や","ゆ","よ","ら","り","る","れ","ろ","わ"];
+    const catKeys = Object.keys(cc).sort((a,b)=>cc[b]-cc[a]);
+    const kanaKeys = kanaOrder.filter(k=>kc[k]);
+
+    const pool = poolList();
+    const missCount = loadMiss().length;
+
+    main.innerHTML = `
+      <div class="lead">意味を読んで正しい<b>用語</b>を4択から選ぶクイズです。出題範囲を絞り込んで「スタート」を押してください。</div>
+
+      <div class="group-title">出題の向き</div>
+      <div class="seg" id="segDir">
+        <button data-d="d2t" class="${dir==='d2t'?'on':''}">意味 → 用語</button>
+        <button data-d="t2d" class="${dir==='t2d'?'on':''}">用語 → 意味</button>
+      </div>
+
+      <div class="group-title">出題順</div>
+      <div class="seg" id="segOrder">
+        <button data-r="1" class="${filt.random?'on':''}">ランダム</button>
+        <button data-r="0" class="${!filt.random?'on':''}">五十音順</button>
+      </div>
+
+      <div class="group-title">分類で絞り込み</div>
+      <div class="chips" id="chipsCat">
+        <button class="chip ${filt.catMain==='ALL'?'on':''}" data-c="ALL">すべて<span class="cnt">${DATA.length}</span></button>
+        ${catKeys.map(k=>`<button class="chip ${filt.catMain===k?'on':''}" data-c="${esc(k)}">${esc(k)}<span class="cnt">${cc[k]}</span></button>`).join("")}
+      </div>
+
+      <div class="group-title">五十音（区分）で絞り込み</div>
+      <div class="chips" id="chipsKana">
+        <button class="chip ${filt.kana==='ALL'?'on':''}" data-k="ALL">すべて</button>
+        ${kanaKeys.map(k=>`<button class="chip ${filt.kana===k?'on':''}" data-k="${esc(k)}">${esc(k)}<span class="cnt">${kc[k]}</span></button>`).join("")}
+      </div>
+
+      <div class="group-title">復習</div>
+      <div class="review-row">
+        <div class="lbl">間違えた問題だけ出題</div>
+        <div class="num">${missCount}問</div>
+        <button id="reviewBtn" ${missCount?'':'disabled'}>復習する</button>
+      </div>
+
+      <div class="start-wrap">
+        <div class="pool-info">出題範囲：<b id="poolN">${pool.length}</b> 語</div>
+        <button class="start-btn" id="startBtn" ${pool.length?'':'disabled'}>スタート</button>
+      </div>
+    `;
+
+    $("#segDir").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b)return; dir=b.dataset.d; renderMenu(); });
+    $("#segOrder").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b)return; filt.random=b.dataset.r==="1"; renderMenu(); });
+    $("#chipsCat").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b)return; filt.catMain=b.dataset.c; renderMenu(); });
+    $("#chipsKana").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b)return; filt.kana=b.dataset.k; renderMenu(); });
+    $("#startBtn").addEventListener("click",()=>startQuiz(poolList()));
+    const rb=$("#reviewBtn"); if(rb) rb.addEventListener("click",()=>{
+      const set=new Set(loadMiss());
+      const list=DATA.filter(d=>set.has(d.no));
+      if(list.length) startQuiz(list,true);
+    });
+  }
+
+  // ================= QUIZ =================
+  function startQuiz(baseList, isReview){
+    if(!baseList.length) return;
+    let list = (filt.random || isReview) ? shuffle(baseList) : baseList.slice().sort((a,b)=>a.no-b.no);
+    quiz = { list, i:0, ok:0, miss:[], isReview:!!isReview };
+    renderQuestion();
+  }
+
+  function buildOptions(item){
+    const sameCat = DATA.filter(d=>d.no!==item.no && d.catMain===item.catMain);
+    const others  = DATA.filter(d=>d.no!==item.no);
+    let pool = shuffle(sameCat);
+    if(pool.length<3) pool = pool.concat(shuffle(others.filter(d=>d.catMain!==item.catMain)));
+    const distract = pool.slice(0,3);
+    return shuffle([item, ...distract]);
+  }
+
+  function renderQuestion(){
+    backBtn.classList.remove("hidden");
+    const n=quiz.list.length, idx=quiz.i;
+    const item=quiz.list[idx];
+    hTitle.textContent = quiz.isReview ? "復習モード" : "4択クイズ";
+    hProg.textContent = (idx+1)+" / "+n;
+
+    const opts = buildOptions(item);
+    const isD2T = dir==="d2t";
+    const qHtml = isD2T
+      ? `<div class="qtext">${esc(item.desc)}</div>`
+      : `<div class="qterm">${esc(item.term)}</div>`;
+    const optLabel = o => isD2T ? esc(o.term) : esc(o.desc);
+
+    main.scrollTop=0;
+    main.innerHTML = `
+      <div class="qbar">
+        <div class="qmeta">
+          <span class="badge dir">${isD2T?'意味→用語':'用語→意味'}</span>
+          <span class="badge">${esc(item.catMain)}</span>
+          ${item.page&&item.page!=='-'?`<span class="badge">P.${esc(item.page)}</span>`:''}
+        </div>
+        ${qHtml}
+      </div>
+      <div class="opts" id="opts">
+        ${opts.map((o,k)=>`<button class="opt" data-no="${o.no}" data-k="${k}">${optLabel(o)}</button>`).join("")}
+      </div>
+      <div class="explain" id="explain"></div>
+      <button class="next-btn" id="nextBtn">${idx+1<n?'次の問題 ›':'結果を見る ›'}</button>
+    `;
+
+    $("#opts").addEventListener("click", e=>{
+      const b=e.target.closest(".opt"); if(!b) return;
+      answer(parseInt(b.dataset.no,10), item, opts);
+    });
+    $("#nextBtn").addEventListener("click", ()=>{
+      quiz.i++;
+      if(quiz.i<n) renderQuestion(); else renderResult();
+    });
+  }
+
+  function answer(chosenNo, item){
+    const optsEl=$("#opts");
+    if(optsEl.dataset.done) return;
+    optsEl.dataset.done="1";
+    const correct = chosenNo===item.no;
+
+    [...optsEl.children].forEach(btn=>{
+      btn.disabled=true;
+      const no=parseInt(btn.dataset.no,10);
+      if(no===item.no) btn.classList.add("correct");
+      else if(no===chosenNo){ btn.classList.add("wrong"); btn.classList.add("shake"); }
+      else btn.classList.add("dim");
+    });
+
+    if(correct){ quiz.ok++; if(quiz.isReview) delMiss(item.no); }
+    else { quiz.miss.push(item); addMiss(item.no); }
+
+    const ex=$("#explain");
+    ex.className = "explain show"+(correct?"":" miss");
+    ex.innerHTML = `
+      <div class="et">${correct?'正解！':'不正解'}</div>
+      <div style="font-size:16px;font-weight:800;margin-bottom:4px;color:var(--hi)">${esc(item.term)}</div>
+      <div>${esc(item.desc)}</div>
+      <div class="meta">分類：${esc(item.cat)}${item.page&&item.page!=='-'?' ／ P.'+esc(item.page):''}</div>
+    `;
+    const nb=$("#nextBtn");
+    nb.classList.add("show");
+    nb.scrollIntoView({behavior:"smooth",block:"end"});
+  }
+
+  // ================= RESULT =================
+  function renderResult(){
+    backBtn.classList.remove("hidden");
+    hTitle.textContent="結果"; hProg.textContent="";
+    const n=quiz.list.length, ok=quiz.ok, ng=n-ok;
+    const rate=Math.round(ok/n*100);
+    const color = rate>=80?"var(--ok)": rate>=50?"var(--hi)":"var(--ng)";
+    const msg = rate>=80?"素晴らしい！":rate>=50?"その調子！":"復習しよう";
+
+    main.scrollTop=0;
+    main.innerHTML = `
+      <div class="result">
+        <div class="ring" style="color:${color}">${rate}%</div>
+        <div class="rate-lbl">${msg}</div>
+        <div class="stats">
+          <div class="stat ok"><div class="n">${ok}</div><div class="l">正解</div></div>
+          <div class="stat ng"><div class="n">${ng}</div><div class="l">不正解</div></div>
+          <div class="stat"><div class="n">${n}</div><div class="l">問題数</div></div>
+        </div>
+        ${quiz.miss.length?`
+          <h3>間違えた問題（${quiz.miss.length}）</h3>
+          ${quiz.miss.map(m=>`<div class="miss-item"><div class="mt">${esc(m.term)}</div><div class="md">${esc(m.desc)}</div></div>`).join("")}
+        `:`<h3>全問正解です 🎉</h3>`}
+        <div class="acts">
+          ${quiz.miss.length?`<button class="btn-primary" id="reMiss">間違えた問題をもう一度</button>`:''}
+          <button class="btn-${quiz.miss.length?'sub':'primary'}" id="reAll">同じ範囲をもう一度</button>
+          <button class="btn-sub" id="toMenu">メニューに戻る</button>
+        </div>
+      </div>
+    `;
+    const rm=$("#reMiss"); if(rm) rm.addEventListener("click",()=>startQuiz(quiz.miss.slice(),true));
+    $("#reAll").addEventListener("click",()=>startQuiz(quiz.list.slice(), quiz.isReview));
+    $("#toMenu").addEventListener("click",renderMenu);
+  }
+
+  backBtn.addEventListener("click", ()=>{
+    if(confirm("メニューに戻りますか？（このセットの進捗は失われます）")) renderMenu();
+  });
+
+  if(!DATA.length){
+    main.innerHTML='<div class="lead">データを読み込めませんでした。<br>data.js が it-quiz.html と同じフォルダにあるか確認してください。</div>';
+  } else {
+    renderMenu();
+  }
+})();
+</script>
+</body>
+</html>
